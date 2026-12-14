@@ -1,0 +1,51 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>executor</title>
+<style>
+  body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b0d10;
+       color:#d8dee7;font:14px Inter,system-ui,sans-serif}
+  .box{width:340px;padding:20px;background:#11161d;border:1px solid #2a3340;border-radius:12px}
+  h1{font-size:15px;margin:0 0 4px;font-weight:600}
+  p{color:#7d8a99;font-size:12px;margin:0 0 14px;line-height:1.5}
+  input,button{width:100%;padding:9px;border-radius:7px;border:1px solid #2a3340;background:#0b0f14;
+       color:#d8dee7;font:12px ui-monospace,monospace;margin-bottom:8px;box-sizing:border-box;outline:none}
+  input:focus{border-color:#2ea3ff}
+  button{background:#0e7c4a;border-color:#12a35f;color:#eafff4;font:500 13px Inter,sans-serif;cursor:pointer}
+  button:disabled{background:#1c2a24;border-color:#24352c;color:#5d6b64}
+  .err{color:#ff7a7a;font-size:12px;min-height:16px}
+  .fine{color:#5c6674;font-size:11px;margin-top:10px;line-height:1.5}
+</style>
+<div class="box">
+  <h1>sign in</h1>
+  <p>Paste your <b>.ROBLOSECURITY</b> cookie, then a game id. The cookie stays server-side and is never exposed to the page.</p>
+  <input id="c" placeholder=".ROBLOSECURITY" autocomplete="off" spellcheck="false">
+  <input id="g" placeholder="game id, e.g. 2753915549" inputmode="numeric" spellcheck="false">
+  <button id="go">launch</button>
+  <div class="err" id="e"></div>
+  <div class="fine">DevTools → Application → Cookies → roblox.com → copy the .ROBLOSECURITY value.</div>
+</div>
+<script>
+  const next = new URLSearchParams(location.search).get('next');
+  const btn = document.getElementById('go');
+  const err = document.getElementById('e');
+
+  btn.onclick = async () => {
+    const c = document.getElementById('c').value.trim();
+    const g = document.getElementById('g').value.trim();
+    if (!c) return err.textContent = 'cookie required';
+    if (!next && !/^\d+$/.test(g)) return err.textContent = 'game id must be numeric';
+
+    btn.disabled = true;
+    btn.textContent = 'signing in…';
+    const r = await fetch('/api/auth', { method: 'POST', body: JSON.stringify({ cookie: c }) });
+    if (!r.ok) {
+      const j = await r.json().catch(() => ({}));
+      err.textContent = j.error || 'cookie rejected';
+      btn.disabled = false;
+      btn.textContent = 'launch';
+      return;
+    }
+    location.href = next || '/' + g;
+  };
+</script>
