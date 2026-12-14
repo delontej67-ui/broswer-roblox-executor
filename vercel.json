@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    { "source": "/", "destination": "/shell/index.html" },
+    { "source": "/__executor.js", "destination": "/shell/executor.js" },
+    { "source": "/api/:path*", "destination": "/api/:path*" },
+    { "source": "/(.*)", "destination": "/api/p?p=/$1" }
+  ]
+}
